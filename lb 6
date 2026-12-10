@@ -19,7 +19,7 @@ ORDER BY
 SELECT
     LPAD(t.m, 2, '0')                                  AS 'Month',
     FORMAT(t.revenue, 2)                               AS 'Total revenue',
-    CONCAT('Quater ', (t.m + 2) DIV 3, ' - ', t.y)     AS 'Sales Period'
+    CONCAT('Quarter', (t.m + 2) DIV 3, ' - ', t.y)     AS 'Sales Period'
 FROM (
     SELECT
         YEAR(i.transaction_moment)  AS y,
