@@ -34,17 +34,4 @@ WHERE category IN ('NOTEBOOK', 'Desktops')
 FROM invoice
 WHERE customer_id IS NULL;
 
--- 1.1 Equijoin (умови в WHERE)
-SELECT
-    o.orders_id          AS 'Orders ID',
-    p.product_name       AS 'Product name',
-    p.category           AS 'Product category',
-    i.invoice_id         AS 'Invoice ID',
-    i.transaction_moment AS 'Transaction moment',
-    c.last_name          AS 'Customer last name',
-    c.first_name         AS 'Customer first name'
-FROM orders AS o, product AS p, invoice AS i, customer AS c
-WHERE o.product_id  = p.product_id
-  AND o.invoice_id  = i.invoice_id
-  AND i.customer_id = c.customer_id
-ORDER BY o.orders_id;
+
