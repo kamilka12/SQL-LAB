@@ -1,0 +1,109 @@
+DROP DATABASE IF EXISTS company;
+CREATE DATABASE company;
+USE company;
+
+CREATE TABLE department (
+  department_id   INT NOT NULL,
+  department_name VARCHAR(30) NOT NULL,
+  city            VARCHAR(30) NOT NULL,
+  street          VARCHAR(40) NOT NULL,
+  building_no     INT NOT NULL,
+  PRIMARY KEY (department_id)
+);
+
+CREATE TABLE employee (
+  employee_id     INT NOT NULL,
+  user_name       VARCHAR(30) NOT NULL,
+  first_name      VARCHAR(30) NOT NULL,
+  last_name       VARCHAR(30) NOT NULL,
+  position        VARCHAR(15) NOT NULL,
+  employment_date DATE NOT NULL,
+  department_id   INT,
+  manager_id      INT,
+  rate            FLOAT NOT NULL,
+  bonus           FLOAT,
+  PRIMARY KEY (employee_id),
+  FOREIGN KEY (department_id) REFERENCES department(department_id),
+  FOREIGN KEY (manager_id)    REFERENCES employee(employee_id)
+);
+
+CREATE TABLE customer (
+  customer_id  INT NOT NULL,
+  first_name   VARCHAR(30) NOT NULL,
+  last_name    VARCHAR(30) NOT NULL,
+  gender       VARCHAR(1)  NOT NULL,
+  birth_date   DATE NOT NULL,
+  phone_number INT NOT NULL,
+  email        VARCHAR(50) NOT NULL,
+  discount     INT NOT NULL,
+  PRIMARY KEY (customer_id)
+);
+
+CREATE TABLE product (
+  product_id          INT NOT NULL,
+  product_name        VARCHAR(40)  NOT NULL,
+  product_description VARCHAR(150) NOT NULL,
+  category            VARCHAR(15)  NOT NULL,
+  manufacture         VARCHAR(30)  NOT NULL,
+  product_type        VARCHAR(15)  NOT NULL,
+  amount              INT NOT NULL,
+  price               FLOAT NOT NULL,
+  PRIMARY KEY (product_id)
+);
+
+CREATE TABLE orders (
+  orders_id          INT NOT NULL,
+  employee_id        INT NOT NULL,
+  product_id         INT NOT NULL,
+  customer_id        INT NOT NULL,
+  transaction_type   INT NOT NULL,
+  transaction_moment DATETIME NOT NULL,
+  amount             INT NOT NULL,
+  PRIMARY KEY (orders_id),
+  CONSTRAINT orders_fk0 FOREIGN KEY (employee_id) REFERENCES employee(employee_id),
+  CONSTRAINT orders_fk1 FOREIGN KEY (product_id)  REFERENCES product(product_id),
+  CONSTRAINT orders_fk2 FOREIGN KEY (customer_id) REFERENCES customer(customer_id)
+);
+
+CREATE TABLE IF NOT EXISTS invoice (
+  invoice_id         BIGINT NOT NULL,
+  employee_id        INT NOT NULL,
+  customer_id        INT,
+  payment_method     INT NOT NULL,
+  transaction_moment DATETIME NOT NULL,
+  status             VARCHAR(10) NOT NULL
+);
+
+
+ALTER TABLE orders DROP FOREIGN KEY orders_fk0;
+ALTER TABLE orders DROP FOREIGN KEY orders_fk2;
+ALTER TABLE orders ADD invoice_id BIGINT NOT NULL;
+ALTER TABLE orders ADD order_datetime DATETIME NOT NULL;
+ALTER TABLE orders ADD quantity INT NOT NULL;
+ALTER TABLE orders DROP COLUMN employee_id;
+ALTER TABLE orders DROP COLUMN customer_id;
+ALTER TABLE orders DROP COLUMN transaction_type;
+ALTER TABLE orders DROP COLUMN transaction_moment;
+ALTER TABLE orders DROP COLUMN amount;
+
+
+ALTER TABLE customer MODIFY COLUMN phone_number BIGINT NOT NULL;
+ALTER TABLE employee MODIFY COLUMN position VARCHAR(30) NOT NULL;
+
+
+ALTER TABLE department MODIFY COLUMN street VARCHAR(50) NOT NULL;
+ALTER TABLE department MODIFY COLUMN building_no INT;
+
+
+ALTER TABLE invoice ADD PRIMARY KEY (invoice_id);
+ALTER TABLE orders  ADD CONSTRAINT orders_fk3  FOREIGN KEY (invoice_id)  REFERENCES invoice(invoice_id);
+ALTER TABLE invoice ADD CONSTRAINT invoice_fk0 FOREIGN KEY (employee_id) REFERENCES employee(employee_id);
+ALTER TABLE invoice ADD CONSTRAINT invoice_fk1 FOREIGN KEY (customer_id) REFERENCES customer(customer_id);
+
+
+ALTER TABLE employee   ADD UNIQUE (user_name);
+ALTER TABLE department ALTER COLUMN city SET DEFAULT 'Lviv';
+
+ALTER TABLE department MODIFY COLUMN street      VARCHAR(50) NULL;
+ALTER TABLE employee   MODIFY COLUMN position    VARCHAR(30) NULL;
+ALTER TABLE invoice    MODIFY COLUMN employee_id INT NULL;
